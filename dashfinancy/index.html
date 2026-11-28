@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meu Controle Financeiro</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ===== TELA DE LOGIN ===== -->
+  <div class="tela-login" id="telaLogin">
+    <div class="login-card">
+      <h1>💰 Controle Financeiro</h1>
+      <p class="login-sub">Entre com sua conta</p>
+
+      <form id="formLogin" class="form-login">
+        <div class="campo">
+          <label for="loginUsuario">Usuário</label>
+          <input type="text" id="loginUsuario" placeholder="Ex: Vithor.G" autocomplete="username" required />
+        </div>
+
+        <div class="campo">
+          <label for="loginSenha">Senha</label>
+          <input type="password" id="loginSenha" placeholder="••••••" autocomplete="current-password" required />
+        </div>
+
+        <p class="login-erro" id="loginErro"></p>
+
+        <button type="submit" class="btn-primario">Entrar</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===== APP (só aparece logado) ===== -->
+  <div class="app" id="app" style="display: none;">
+
+    <header class="topbar">
+      <div class="topbar-esquerda">
+        <span class="logo">💰 Finanças</span>
+      </div>
+      <div class="topbar-centro">
+        <span class="bem-vindo">Bem-vindo, <strong id="nomeUsuario">—</strong></span>
+      </div>
+      <div class="topbar-direita">
+        <button class="btn-sair" id="btnSair" title="Sair">Sair 🚪</button>
+      </div>
+    </header>
+
+    <main class="container">
+
+      <!-- ===== RESUMO ===== -->
+      <section class="cards-resumo">
+        <div class="card resumo saldo-atual">
+          <span class="card-label">💼 Saldo atual (caixa)</span>
+          <strong class="card-valor" id="saldoAtual">R$ 0,00</strong>
+          <button class="btn-ajustar" id="btnAjustarSaldo">✏️ Ajustar</button>
+        </div>
+
+        <div class="card resumo pendente">
+          <span class="card-label">⏳ A pagar / receber</span>
+          <strong class="card-valor" id="totalPendente">R$ 0,00</strong>
+          <span class="card-sub" id="detalhePendente">—</span>
+        </div>
+
+        <div class="card resumo previsto" id="cardPrevisto">
+          <span class="card-label">📈 Saldo previsto</span>
+          <strong class="card-valor" id="saldoPrevisto">R$ 0,00</strong>
+          <span class="card-sub" id="alertaPrevisto"></span>
+        </div>
+      </section>
+
+      <!-- ===== FORMULÁRIO ===== -->
+      <section class="card">
+        <h2>➕ Novo lançamento</h2>
+
+        <form id="formLancamento" class="form-lancamento">
+          <div class="campo">
+            <label for="tipo">Tipo</label>
+            <select id="tipo" required>
+              <option value="entrada">Entrada (receber)</option>
+              <option value="saida">Saída (pagar)</option>
+            </select>
+          </div>
+
+          <div class="campo">
+            <label for="descricao">Descrição</label>
+            <input type="text" id="descricao" placeholder="Ex: Aluguel, Salário, Comida" required />
+          </div>
+
+          <div class="campo">
+            <label for="valor">Valor (R$)</label>
+            <input type="number" id="valor" step="0.01" min="0" placeholder="0,00" required />
+          </div>
+
+          <div class="campo">
+            <label for="data">Data de vencimento</label>
+            <input type="date" id="data" required />
+          </div>
+
+          <div class="campo">
+            <label for="categoria">Categoria</label>
+            <select id="categoria">
+              <option value="Salário">Salário</option>
+              <option value="Aluguel">Aluguel</option>
+              <option value="Apartamento">Parcela Apartamento</option>
+              <option value="Comida">Comida</option>
+              <option value="Lazer">Lazer</option>
+              <option value="Anúncios">Anúncios</option>
+              <option value="Passagem">Passagem</option>
+              <option value="Cartão">Cartão</option>
+              <option value="Outro">Outro</option>
+            </select>
+          </div>
+
+          <div class="campo checkbox-campo">
+            <label class="checkbox-label">
+              <input type="checkbox" id="concluido" />
+              <span>Já aconteceu (já entrou/saiu do caixa)</span>
+            </label>
+          </div>
+
+          <button type="submit" class="btn-primario">Adicionar</button>
+        </form>
+      </section>
+
+      <!-- ===== PENDENTES ===== -->
+      <section class="card">
+        <h2>⏳ Pendentes (ainda não afetaram o caixa)</h2>
+        <div id="listaPendentes" class="lista-lancamentos">
+          <p class="vazio">Nenhuma conta pendente 🎉</p>
+        </div>
+      </section>
+
+      <!-- ===== CONCLUÍDOS ===== -->
+      <section class="card">
+        <h2>✅ Concluídos (já afetaram o caixa)</h2>
+        <div id="listaConcluidos" class="lista-lancamentos">
+          <p class="vazio">Nenhum lançamento concluído ainda.</p>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ===== MODAL AJUSTAR SALDO ===== -->
+    <div class="modal-overlay" id="modalSaldo">
+      <div class="modal">
+        <h3>💼 Ajustar saldo atual</h3>
+        <p class="modal-desc">Coloque aqui o valor real que você tem hoje na conta/carteira. Os lançamentos concluídos vão somar/subtrair a partir daqui.</p>
+        <input type="number" id="inputSaldoAtual" step="0.01" placeholder="0,00" />
+        <div class="modal-botoes">
+          <button class="btn-secundario" id="btnCancelarSaldo">Cancelar</button>
+          <button class="btn-primario" id="btnSalvarSaldo">Salvar</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
